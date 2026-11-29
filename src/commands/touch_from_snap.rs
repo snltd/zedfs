@@ -2,9 +2,8 @@ use crate::util::types::Noop;
 use crate::util::{zfs_file, zfs_info};
 use anyhow::{Context, bail, ensure};
 use camino::{Utf8Path, Utf8PathBuf};
-use filetime::FileTime;
 use glob::glob;
-use jiff::{Timestamp, Zoned};
+use jiff::{Timestamp, ZonedDateTime};
 use std::collections::BTreeMap;
 use std::fs::{self, File, FileTimes};
 use std::io;
@@ -21,7 +20,7 @@ pub fn run(dirs: Vec<Utf8PathBuf>, opts: &TouchFromSnapOpts) -> anyhow::Result<b
     let snapname = opts
         .snapname
         .clone()
-        .unwrap_or_else(|| default_snapname(Zoned::now()));
+        .unwrap_or_else(|| default_snapname(ZonedDateTime::now()));
 
     for path in dirs {
         let path = path
@@ -95,7 +94,7 @@ fn touch_directory(dir: &Utf8Path, snapname: &str, noop: Noop) -> anyhow::Result
     Ok(())
 }
 
-fn default_snapname(ts: Zoned) -> String {
+fn default_snapname(ts: ZonedDateTime) -> String {
     ts.yesterday()
         .expect("cannot remember yesterday")
         .strftime("%A")
@@ -128,7 +127,7 @@ fn set_timestamp(file: &Utf8Path, ts: SystemTime) -> io::Result<()> {
 
 fn formatted_time(ts: SystemTime) -> anyhow::Result<String> {
     let ts = Timestamp::try_from(ts)?;
-    let zoned: Zoned = ts.to_zoned(jiff::tz::TimeZone::system());
+    let zoned: ZonedDateTime = ts.to_zoned_datetime(jiff::tz::TimeZone::system());
     Ok(zoned.strftime("%a, %d %b %Y %H:%M:%S %z").to_string())
 }
 
