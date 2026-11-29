@@ -6,7 +6,7 @@ use filetime::FileTime;
 use glob::glob;
 use jiff::{Timestamp, Zoned};
 use std::collections::BTreeMap;
-use std::fs::{File, metadata};
+use std::fs::{self, File, FileTimes};
 use std::io;
 use std::time::SystemTime;
 
@@ -111,7 +111,7 @@ fn timestamps_for(dir: &Utf8Path) -> MTimeMap {
         .expect("failed to read glob pattern")
         .filter_map(Result::ok)
         .filter_map(|path| {
-            let metadata = metadata(&path).ok()?;
+            let metadata = fs::metadata(&path).ok()?;
             let relative_path = path.strip_prefix(dir).ok()?;
             let modified_time = metadata.modified().ok()?;
             let utf8_path = Utf8PathBuf::from_path_buf(relative_path.to_path_buf()).ok()?;
@@ -121,9 +121,9 @@ fn timestamps_for(dir: &Utf8Path) -> MTimeMap {
 }
 
 fn set_timestamp(file: &Utf8Path, ts: SystemTime) -> io::Result<()> {
-    let mtime = FileTime::from_system_time(ts);
+    let times = FileTimes::new().set_modified(ts);
     File::open(file)?;
-    filetime::set_file_times(file, mtime, mtime)
+    fs::set_times(file, times)
 }
 
 fn formatted_time(ts: SystemTime) -> anyhow::Result<String> {
