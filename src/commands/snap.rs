@@ -3,7 +3,7 @@ use crate::util::{rules, zfs_file, zfs_info};
 use crate::{zfs_cmd, zfs_success};
 use anyhow::Context;
 use clap::ValueEnum;
-use jiff::{Unit, Zoned};
+use jiff::{Unit, ZonedDateTime};
 use std::thread;
 use std::time::Duration;
 
@@ -57,7 +57,7 @@ pub fn run(targets: Option<Vec<String>>, opts: &SnapOpts) -> anyhow::Result<bool
     if fs_list.is_empty() {
         println!("Nothing to snapshot.");
     } else {
-        let now = Zoned::now().round(Unit::Second)?;
+        let now = ZonedDateTime::now().round(Unit::Second)?;
         let snapname = snapname(opts.snap_type, &now);
         ret = take_snaps(&fs_list, &snapname, opts.noop)?;
     }
@@ -65,7 +65,7 @@ pub fn run(targets: Option<Vec<String>>, opts: &SnapOpts) -> anyhow::Result<bool
     Ok(ret)
 }
 
-fn snapname(snap_type: SnapType, ts: &Zoned) -> String {
+fn snapname(snap_type: SnapType, ts: &ZonedDateTime) -> String {
     let formatted = match snap_type {
         SnapType::Date => ts.strftime("%F"),
         SnapType::Month => ts.strftime("%B"),
