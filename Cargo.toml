@@ -9,7 +9,6 @@ byte-unit = "5.2.5"
 camino = "1.2.4"
 clap = { version = "4.6", features = ["derive"] }
 clap_complete = "4.6.7"
-filetime = "0.2.29"
 glob = "0.3.3"
 jiff = "1"
 owo-colors = "4.3.0"
